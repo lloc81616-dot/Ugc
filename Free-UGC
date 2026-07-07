@@ -1,174 +1,103 @@
+-- [[ KHỞI TẠO RAYFIELD UI LIBRARY ]]
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- [[ SERVICES ]]
 local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
-local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
 local LocalPlayer = Players.LocalPlayer
-local PlayerGui = LocalPlayer:WaitForChild("PlayerGui") 
 
-_G.AutoFarmBadge = false 
+-- [[ VARIABLES ]]
+local IsFarming = false
 
--- [[ XÓA UI CŨ NẾU TRÙNG ]]
-if PlayerGui:FindFirstChild("BadgeFarmGUI") then
-    PlayerGui.BadgeFarmGUI:Destroy()
-end
+-- [[ TẠO CỬA SỔ CHÍNH ]]
+local Window = Rayfield:CreateWindow({
+   Name = "🏅 Free Badges Instant-Teleport Hub",
+   LoadingTitle = "Loading Instant Badge Finder...",
+   LoadingSubtitle = "by L Hub",
+   ConfigurationSaving = { Enabled = false },
+   Discord = { Enabled = false },
+   KeySystem = false
+})
 
--- [[ TẠO ROOT UI ]]
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "BadgeFarmGUI"
-ScreenGui.Parent = PlayerGui
-ScreenGui.ResetOnSpawn = false
+-- [[ TẠO TABS ]]
+local MainTab = Window:CreateTab("⚡ Badge Farm", 4483362458)
 
--- [[ KHUNG CHÍNH (MAIN FRAME) ]]
-local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 180, 0, 55)
-MainFrame.Position = UDim2.new(0.1, 0, 0.3, 0)
-MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25) -- Màu nền tối cực sang
-MainFrame.BorderSizePixel = 0
-MainFrame.Active = true
-MainFrame.Parent = ScreenGui
-
-local MainFrameCorner = Instance.new("UICorner")
-MainFrameCorner.CornerRadius = UDim.new(0, 10) -- Bo góc mịn
-MainFrameCorner.Parent = MainFrame
-
-local MainFrameStroke = Instance.new("UIStroke")
-MainFrameStroke.Color = Color3.fromRGB(45, 45, 45) -- Viền mảnh tinh tế
-MainFrameStroke.Thickness = 1.5
-MainFrameStroke.Parent = MainFrame
-
--- [[ NÚT BẤM CHÍNH ]]
-local MainButton = Instance.new("TextButton")
-MainButton.Size = UDim2.new(1, -10, 1, -10)
-MainButton.Position = UDim2.new(0, 5, 0, 5)
-MainButton.BackgroundColor3 = Color3.fromRGB(235, 77, 75) -- Màu đỏ pastel khi OFF
-MainButton.TextColor3 = Color3.fromRGB(255, 255, 255)
-MainButton.TextSize = 14
-MainButton.Font = Enum.Font.GothamBold -- Font chữ hiện đại hơn
-MainButton.Text = "BADGE FARM: OFF"
-MainButton.BorderSizePixel = 0
-MainButton.Parent = MainFrame
-
-local ButtonCorner = Instance.new("UICorner")
-ButtonCorner.CornerRadius = UDim.new(0, 8)
-ButtonCorner.Parent = MainButton
-
--- [[ HỆ THỐNG KÉO THẢ MƯỢT MÀ (SMOOTH DRAGGING) ]]
--- Thay thế hoàn toàn cho thuộc tính .Draggable cũ kỹ
-local dragging, dragInput, dragStart, startPos
-local function update(input)
-    local delta = input.Position - dragStart
-    local targetPos = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
-    TweenService:Create(MainFrame, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Position = targetPos}):Play()
-end
-
-MainFrame.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = true
-        dragStart = input.Position
-        startPos = MainFrame.Position
-        input.Changed:Connect(function()
-            if input.UserInputState == Enum.UserInputState.End then
-                dragging = false
-            end
-        end)
-    end
-end)
-
-MainFrame.InputChanged:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-        dragInput = input
-    end
-end)
-
-UserInputService.InputChanged:Connect(function(input)
-    if input == dragInput and dragging then
-        update(input)
-    end
-end)
-
--- [[ HIỆU ỨNG ĐỔI MÀU MƯỢT MÀ (TWEEN COLOR) ]]
-local function tweenColor(instance, targetColor)
-    TweenService:Create(instance, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = targetColor}):Play()
-end
-
--- Hiệu ứng Hover (Rê chuột vào)
-MainButton.MouseEnter:Connect(function()
-    if _G.AutoFarmBadge then
-        tweenColor(MainButton, Color3.fromRGB(46, 185, 115)) -- Xanh sáng hơn tí
-    else
-        tweenColor(MainButton, Color3.fromRGB(255, 100, 100)) -- Đỏ sáng hơn tí
-    end
-end)
-
-MainButton.MouseLeave:Connect(function()
-    if _G.AutoFarmBadge then
-        tweenColor(MainButton, Color3.fromRGB(39, 174, 96)) -- Xanh chuẩn
-    else
-        tweenColor(MainButton, Color3.fromRGB(235, 77, 75)) -- Đỏ chuẩn
-    end
-end)
-
--- [[ SỰ KIỆN BẤM NÚT ]]
-MainButton.MouseButton1Click:Connect(function()
-    _G.AutoFarmBadge = not _G.AutoFarmBadge
-    if _G.AutoFarmBadge then
-        MainButton.Text = "BADGE FARM: ON"
-        tweenColor(MainButton, Color3.fromRGB(39, 174, 96)) -- Màu xanh Neon Cyberpunk
-    else
-        MainButton.Text = "BADGE FARM: OFF"
-        tweenColor(MainButton, Color3.fromRGB(235, 77, 75))
-    end
-end)
-
--- [[ LOGIC CHẠY NGẦM ]]
-task.spawn(function()
-    local OBBY_FOLDER = workspace:WaitForChild("obby", 10)
-    if not OBBY_FOLDER then 
-        warn("Không tìm thấy folder 'obby' trong Workspace!")
-        return 
-    end
+-- [[ HÀM DỊCH CHUYỂN TỨC THỜI (KHÔNG BAY) ]]
+local function instantTeleport(targetPart)
+    local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+    local rootPart = character:WaitForChild("HumanoidRootPart", 5)
+    local humanoid = character:WaitForChild("Humanoid", 5)
     
-    local BADGE_FOLDER = OBBY_FOLDER:WaitForChild("Badge", 10)
-    if not BADGE_FOLDER then 
-        warn("Không tìm thấy folder 'Badge' bên trong 'obby'!")
-        return 
+    if humanoid and rootPart and humanoid.Health > 0 and targetPart then
+        rootPart.CFrame = targetPart.CFrame
     end
+end
 
-    local function teleportTo(targetPart)
-        local character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
-        local rootPart = character:WaitForChild("HumanoidRootPart", 5)
-        local humanoid = character:WaitForChild("Humanoid", 5)
-        if humanoid and rootPart and humanoid.Health > 0 then
-            rootPart.CFrame = targetPart.CFrame
-        end
+-- [[ HÀM PHÂN TÍCH VẬT THỂ CHỨA BADGE ]]
+local function getTargetPart(badgeModel)
+    if badgeModel:IsA("Model") then
+        return badgeModel.PrimaryPart or badgeModel:FindFirstChildWhichIsA("BasePart")
+    elseif badgeModel:IsA("BasePart") then
+        return badgeModel
     end
+    return nil
+end
 
-    local function getTargetPart(badgeModel)
-        if badgeModel:IsA("Model") then
-            return badgeModel.PrimaryPart or badgeModel:FindFirstChildWhichIsA("BasePart")
-        end
-        return badgeModel:IsA("BasePart") and badgeModel or nil
-    end
+-- [[ GIAO DIỆN CHÍNH (MAIN TAB) ]]
+MainTab:CreateLabel("Hệ thống dịch chuyển tức thời gom Badge")
 
-    while true do
-        task.wait()
-        if _G.AutoFarmBadge then
-            local badges = BADGE_FOLDER:GetChildren()
-            local foundBadge = false
-
-            for _, badge in ipairs(badges) do
-                if not _G.AutoFarmBadge then break end
-                
-                local targetPart = getTargetPart(badge)
-                if targetPart and targetPart.Transparency < 1 then
-                    foundBadge = true
-                    teleportTo(targetPart)
-                    task.wait()
-                end
-            end
-
-            if not foundBadge then
-                task.wait(0.00001)
-            end
-        end
-    end
-end)
+local FarmToggle = MainTab:CreateToggle({
+   Name = "Kích Hoạt Auto Farm Badge",
+   CurrentValue = true, -- [ĐÃ BẬT SẴN]: Vừa chạy script là tự kích hoạt dịch chuyển tức thời luôn!
+   Flag = "BadgeFarmFlag",
+   Callback = function(Value)
+      IsFarming = Value
+      
+      if IsFarming then
+          Rayfield:Notify({
+              Title = "🚀 INSTANT TELEPORT STARTED",
+              Content = "Đang dịch chuyển tức thời gom sạch Badge trên map!",
+              Duration = 2,
+              Image = 4483362458,
+          })
+          
+          -- Luồng chạy ngầm quét Badge với tốc độ gốc không đổi
+          task.spawn(function()
+              local OBBY_FOLDER = Workspace:WaitForChild("obby", 10)
+              if not OBBY_FOLDER then
+                  Rayfield:Notify({Title = "❌ Lỗi", Content = "Không tìm thấy folder 'obby'!", Duration = 3})
+                  return
+              end
+              
+              local BADGE_FOLDER = OBBY_FOLDER:WaitForChild("Badge", 10)
+              if not BADGE_FOLDER then
+                  Rayfield:Notify({Title = "❌ Lỗi", Content = "Không tìm thấy folder 'Badge'!", Duration = 3})
+                  return
+              end
+              
+              while IsFarming do
+                  local badges = BADGE_FOLDER:GetChildren()
+                  local foundBadge = false
+                  
+                  for _, badge in ipairs(badges) do
+                      if not IsFarming then break end
+                      
+                      local targetPart = getTargetPart(badge)
+                      -- Kiểm tra điều kiện Badge chưa được ăn (chưa tàng hình)
+                      if targetPart and targetPart.Transparency < 1 then
+                          foundBadge = true
+                          instantTeleport(targetPart)
+                          task.wait() -- Tốc độ vòng lặp gốc cực nhanh không đổi
+                      end
+                  end
+                  
+                  if not foundBadge then
+                      task.wait(0.5) -- Nếu tạm hết Badge thì chờ 0.5s quét lại
+                  end
+                  task.wait()
+              end
+          end)
+      end
+   end,
+})
